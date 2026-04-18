@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supply Chain Simulation</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ===================== JOIN SCREEN ===================== -->
+    <section id="screen-join" class="screen active">
+      <div class="card">
+        <h1>Supply Chain Simulation</h1>
+        <p class="subtitle">Multiplayer classroom game — 4 players per team</p>
+
+        <div class="form-group">
+          <label>Your name</label>
+          <input id="input-name" type="text" maxlength="30" placeholder="e.g. Alex" />
+        </div>
+
+        <div class="form-group">
+          <label>Game ID</label>
+          <input id="input-game-id" type="text" maxlength="12" placeholder="Leave blank to create a new game" />
+          <p class="hint">Share this ID with classmates so they can join the same game.</p>
+        </div>
+
+        <div class="actions">
+          <button id="btn-join" class="primary">Join / Create Game</button>
+        </div>
+
+        <div id="join-error" class="error-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- ===================== LOBBY SCREEN ===================== -->
+    <section id="screen-lobby" class="screen">
+      <header class="topbar">
+        <div>
+          <h2>Lobby</h2>
+          <p class="muted">Game ID: <code id="lobby-game-id"></code></p>
+        </div>
+        <div class="badge-row">
+          <span class="badge" id="lobby-full-teams">0 full teams</span>
+          <span class="badge" id="lobby-you"></span>
+        </div>
+      </header>
+
+      <div class="lobby-grid" id="lobby-teams"></div>
+
+      <div class="lobby-bottom">
+        <p class="hint">The game starts when at least <strong>2 teams have 4 players</strong> each. Partial teams will be removed on start.</p>
+        <button id="btn-start" class="primary" disabled>Start Game</button>
+      </div>
+    </section>
+
+    <!-- ===================== GAME SCREEN ===================== -->
+    <section id="screen-game" class="screen">
+
+      <header class="topbar game-topbar">
+        <div class="topbar-left">
+          <span class="tag" id="game-phase">LOBBY</span>
+          <span class="tag">Day <span id="game-day">0</span> / <span id="game-total-days">0</span></span>
+          <span class="tag tag-timer" id="game-timer">--</span>
+        </div>
+        <div class="topbar-right">
+          <span class="tag" id="game-id-tag"></span>
+          <span class="tag">You: <strong id="game-you-name"></strong> (<span id="game-you-role"></span>) · <span id="game-you-team"></span></span>
+        </div>
+      </header>
+
+      <div class="game-grid">
+
+        <!-- ===== LEFT: DEMAND + INVESTMENT ===== -->
+        <aside class="panel">
+          <h3>Today's Demand</h3>
+          <div class="demand-big" id="demand-big">—</div>
+          <p class="muted small" id="demand-sub">Waiting for reveal…</p>
+
+          <hr />
+
+          <h3>Your Role</h3>
+          <div id="you-role-panel" class="role-card">
+            <div class="role-head">
+              <span class="role-name" id="you-role-name">—</span>
+              <span class="role-level" id="you-role-level">Lv 1</span>
+            </div>
+            <table class="role-table">
+              <tr><th>Base capacity</th><td id="you-base">50</td></tr>
+              <tr><th>Efficiency</th><td id="you-eff">1.00×</td></tr>
+              <tr><th>Effective</th><td id="you-effective">50</td></tr>
+              <tr><th>Total invested</th><td id="you-total-invested">0</td></tr>
+              <tr><th>Next level cost</th><td id="you-next-cost">50</td></tr>
+            </table>
+          </div>
+
+          <hr />
+
+          <h3>Invest This Round</h3>
+          <div class="capital-row">
+            <span class="muted small">Capital this round</span>
+            <span class="capital-value" id="you-capital">0</span>
+          </div>
+          <div class="invest-controls">
+            <input id="invest-slider" type="range" min="0" max="100" value="0" />
+            <input id="invest-input" type="number" min="0" value="0" />
+            <button id="btn-invest" class="primary">Submit Investment</button>
+          </div>
+          <p class="hint" id="invest-hint">Unspent capital carries over (up to the max carryover limit).</p>
+          <div id="invest-error" class="error-box hidden"></div>
+        </aside>
+
+        <!-- ===== CENTER: YOUR TEAM + RESULTS + CHAT ===== -->
+        <main class="panel">
+          <h3>Your Team</h3>
+          <div class="team-grid" id="team-players"></div>
+
+          <h3>Latest Round Result</h3>
+          <div id="result-card" class="result-card empty">Results will appear after each round.</div>
+
+          <h3>Team Chat <span class="muted small">(team-only)</span></h3>
+          <div id="chat-box" class="chat-box"></div>
+          <form id="chat-form" class="chat-form">
+            <input id="chat-input" type="text" maxlength="200" placeholder="Type to coordinate with teammates…" autocomplete="off" />
+            <button type="submit">Send</button>
+          </form>
+        </main>
+
+        <!-- ===== RIGHT: LEADERBOARD + HISTORY ===== -->
+        <aside class="panel">
+          <h3>Leaderboard</h3>
+          <table class="leaderboard">
+            <thead>
+              <tr><th>#</th><th>Team</th><th>Score</th></tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+
+          <h3>Round History</h3>
+          <div class="history-wrap">
+            <table class="history">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Dem.</th>
+                  <th>Prod.</th>
+                  <th>Sold</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="history-body"></tbody>
+            </table>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ===================== GAME OVER SCREEN ===================== -->
+    <section id="screen-gameover" class="screen">
+      <div class="card">
+        <h1>Game Over</h1>
+        <p id="gameover-winner" class="subtitle"></p>
+        <h3>Final Leaderboard</h3>
+        <table class="leaderboard big">
+          <thead>
+            <tr><th>#</th><th>Team</th><th>Score</th><th>Negative Rounds</th><th>Total Invested</th></tr>
+          </thead>
+          <tbody id="final-leaderboard"></tbody>
+        </table>
+        <div class="actions">
+          <button class="primary" onclick="window.location.reload()">Play Again</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TOAST ===================== -->
+    <div id="toast" class="toast hidden"></div>
+
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>

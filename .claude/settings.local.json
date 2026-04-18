@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python \"C:\\\\Users\\\\Aravind\\\\AppData\\\\Roaming\\\\Claude\\\\local-agent-mode-sessions\\\\skills-plugin\\\\b644216b-addd-47d2-b407-78f0fc647bc1\\\\430bceb2-341c-4d84-abe1-11a8c066e3ba\\\\skills\\\\docx\\\\scripts\\\\office\\\\unpack.py\" \"C:\\\\Users\\\\Aravind\\\\Downloads\\\\game_gpt.docx\" \"C:\\\\Users\\\\Aravind\\\\Documents\\\\Saran -C\\\\Year4 Sem2\\\\Coursework\\\\Lean Manufacturing\\\\claude_final_hope\\\\unpacked\")",
+      "Bash(python -m pip install defusedxml python-docx)"
+    ]
+  }
+}
